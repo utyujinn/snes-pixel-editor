@@ -6,8 +6,8 @@ int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     
     // アプリケーション名を設定（これがWM_CLASSになる）
-    app.setApplicationName("ColorPaletteApp");
-    app.setApplicationDisplayName("Color Palette");
+    app.setApplicationName("snes-pixel-editor");
+    app.setApplicationDisplayName("SNES Pixel Editor");
 
     ColorPaletteWindow window; // クラスをインスタンス化
     window.show();

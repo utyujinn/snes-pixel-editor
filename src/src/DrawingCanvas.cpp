@@ -327,22 +327,12 @@ void DrawingCanvas::updateAllGridCells(bool forceFullUpdate) {
                     int maxCol = std::max(m_stampStartCol, m_stampEndCol);
                     
                     // デバッグ用: 最初の数回だけ出力
-                    static int debugCount = 0;
-                    if (debugCount < 3) {
-                        qDebug() << "Stamp selection debug: mode=" << static_cast<int>(m_drawingMode) 
-                                 << "isSelecting=" << m_isSelectingStamp
-                                 << "bounds:" << minRow << maxRow << minCol << maxCol
-                                 << "current:" << row << col;
-                        debugCount++;
-                    }
                     
                     // 矩形の外周のみをハイライト
                     if ((row == minRow || row == maxRow) && col >= minCol && col <= maxCol) {
                         isInStampSelection = true; // 上下の辺
-                        if (debugCount < 5) qDebug() << "Stamp border (top/bottom):" << row << col;
                     } else if ((col == minCol || col == maxCol) && row >= minRow && row <= maxRow) {
                         isInStampSelection = true; // 左右の辺
-                        if (debugCount < 5) qDebug() << "Stamp border (left/right):" << row << col;
                     }
                 }
                 
@@ -353,21 +343,10 @@ void DrawingCanvas::updateAllGridCells(bool forceFullUpdate) {
                     int stampHeight = m_stampData.size();
                     int stampWidth = m_stampData[0].size();
                     
-                    // デバッグ用: スタンププレビューの範囲を出力
-                    static int previewDebugCount = 0;
-                    if (previewDebugCount < 2) {
-                        qDebug() << "Stamp preview debug: mode=" << static_cast<int>(m_drawingMode) 
-                                 << "isDragging=" << m_isDraggingStamp
-                                 << "previewPos:" << m_stampPreviewRow << m_stampPreviewCol
-                                 << "stampSize:" << stampHeight << stampWidth
-                                 << "current:" << row << col;
-                        previewDebugCount++;
-                    }
                     
                     if (row >= m_stampPreviewRow && row < m_stampPreviewRow + stampHeight &&
                         col >= m_stampPreviewCol && col < m_stampPreviewCol + stampWidth) {
                         isInStampPreview = true;
-                        if (previewDebugCount < 5) qDebug() << "Stamp preview cell:" << row << col;
                     }
                 }
                 
@@ -598,14 +577,12 @@ void DrawingCanvas::mousePressEvent(QMouseEvent *event) {
                 // スタンプモード
                 if (!m_isSelectingStamp && !m_isDraggingStamp) {
                     // 選択領域の開始
-                    qDebug() << "Starting stamp selection at:" << row << "," << col;
                     m_isSelectingStamp = true;
                     m_stampStartRow = row;
                     m_stampStartCol = col;
                     m_stampEndRow = row;
                     m_stampEndCol = col;
                     emit statusMessageChanged("スタンプ範囲を選択中...");
-                    qDebug() << "Calling updateAllGridCells() for stamp selection start";
                     updateAllGridCells();  // スタンプ選択範囲を表示
                 } else if (m_isSelectingStamp) {
                     // 選択領域の確定とスタンプデータの作成
@@ -676,10 +653,8 @@ void DrawingCanvas::mouseMoveEvent(QMouseEvent *event) {
         int row, col;
         getCellFromPosition(event->pos(), row, col);
         if (row != -1 && col != -1) {
-            qDebug() << "Stamp selection dragging to:" << row << "," << col;
             m_stampEndRow = row;
             m_stampEndCol = col;
-            qDebug() << "Calling updateAllGridCells() for stamp selection drag";
             updateAllGridCells();  // スタンプ選択範囲を再描画
         }
     } else if (m_drawingMode == DrawingTools::Stamp && m_isDraggingStamp) {

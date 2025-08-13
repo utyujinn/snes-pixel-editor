@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(ColorPaletteApp)
+project(SNESPixelEditor)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -8,7 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
 qt_standard_project_setup()
  
-add_executable(${PROJECT_NAME}
+add_executable(snes-pixel-editor
   src/main.cpp
   src/ColorPaletteWindow.h
   src/ColorPaletteWindow.cpp
@@ -27,6 +27,6 @@ add_executable(${PROJECT_NAME}
   src/LargeCanvasViewer.h
   src/LargeCanvasViewer.cpp
 )
-target_link_libraries(${PROJECT_NAME} Qt::Core Qt::Widgets)
+target_link_libraries(snes-pixel-editor Qt::Core Qt::Widgets)
 
-set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "Qt.Widgets/Applications")
+set_target_properties(snes-pixel-editor PROPERTIES FOLDER "Qt.Widgets/Applications")

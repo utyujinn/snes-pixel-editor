@@ -2,14 +2,12 @@
 #include <QFile>
 #include <QTextStream>
 #include <QRegularExpression>
-#include <QDebug>
 #include <QDataStream>
 #include <cstring>
 
 bool ColorFileManager::loadColorFile(const QString& filePath, std::vector<std::vector<QColor>>& palettes) {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qDebug() << "Failed to open file for reading:" << filePath;
         return false;
     }
     
@@ -48,7 +46,6 @@ bool ColorFileManager::loadColorFile(const QString& filePath, std::vector<std::v
 bool ColorFileManager::saveColorFile(const QString& filePath, const std::vector<std::vector<QColor>>& palettes) {
     QFile file(filePath);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        qDebug() << "Failed to open file for writing:" << filePath;
         return false;
     }
     
@@ -175,7 +172,6 @@ QString ColorFileManager::colorToString(const QColor& color) {
 bool ColorFileManager::saveTileData(const QString& filePath, const std::vector<std::vector<int>>& canvasData) {
     QFile file(filePath);
     if (!file.open(QIODevice::WriteOnly)) {
-        qDebug() << "Failed to open file for writing:" << filePath;
         return false;
     }
     
@@ -185,15 +181,12 @@ bool ColorFileManager::saveTileData(const QString& filePath, const std::vector<s
     int height = canvasData.size();
     int width = (height > 0) ? canvasData[0].size() : 0;
     
-    qDebug() << "Saving tile data - Canvas size:" << width << "x" << height;
     
     int tilesX = (width + 7) / 8;   // 8で割って切り上げ
     int tilesY = (height + 7) / 8;  // 8で割って切り上げ
     int totalTiles = tilesX * tilesY;
     qint64 expectedFileSize = totalTiles * 32;
     
-    qDebug() << "Tiles:" << tilesX << "x" << tilesY << "= total:" << totalTiles;
-    qDebug() << "Expected file size:" << expectedFileSize << "bytes";
     
     // 8x8タイルごとに処理
     for (int tileY = 0; tileY < tilesY * 8; tileY += 8) {
@@ -260,23 +253,17 @@ bool ColorFileManager::saveTileData(const QString& filePath, const std::vector<s
 bool ColorFileManager::loadTileData(const QString& filePath, std::vector<std::vector<int>>& canvasData, int expectedWidth, int expectedHeight) {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
-        qDebug() << "Failed to open file for reading:" << filePath;
         return false;
     }
     
-    qDebug() << "Loading tile data - Expected size:" << expectedWidth << "x" << expectedHeight;
-    qDebug() << "File size:" << file.size() << "bytes";
     
     // 期待されるファイルサイズをチェック
     int expectedTilesX = (expectedWidth + 7) / 8;  // 8で割って切り上げ
     int expectedTilesY = (expectedHeight + 7) / 8; // 8で割って切り上げ
     qint64 expectedFileSize = expectedTilesX * expectedTilesY * 32;
     
-    qDebug() << "Expected tiles:" << expectedTilesX << "x" << expectedTilesY << "= total:" << (expectedTilesX * expectedTilesY);
-    qDebug() << "Expected file size:" << expectedFileSize << "bytes";
     
     if (file.size() < expectedFileSize) {
-        qDebug() << "File too small - expected at least" << expectedFileSize << "bytes, got" << file.size();
         return false;
     }
     
@@ -297,7 +284,6 @@ bool ColorFileManager::loadTileData(const QString& filePath, std::vector<std::ve
             int bytesRead = stream.readRawData(reinterpret_cast<char*>(tileData), 32);
             
             if (bytesRead != 32) {
-                qDebug() << "Unexpected end of file while reading tile data";
                 return false;
             }
             
@@ -333,12 +319,10 @@ bool ColorFileManager::loadTileData(const QString& filePath, std::vector<std::ve
 bool ColorFileManager::loadTileDataAutoHeight(const QString& filePath, std::vector<std::vector<int>>& canvasData, int fixedWidth, int& actualHeight) {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
-        qDebug() << "Failed to open file for reading:" << filePath;
         return false;
     }
     
     qint64 fileSize = file.size();
-    qDebug() << "Auto-height load - File size:" << fileSize << "bytes, Fixed width:" << fixedWidth;
     
     // 固定幅（128）のタイル数を計算
     int tilesX = (fixedWidth + 7) / 8;  // 128 -> 16タイル
@@ -346,7 +330,6 @@ bool ColorFileManager::loadTileDataAutoHeight(const QString& filePath, std::vect
     
     // ファイルサイズから高さを計算
     if (fileSize % bytesPerTileRow != 0) {
-        qDebug() << "Invalid file size - not divisible by tile row size (" << bytesPerTileRow << ")";
         return false;
     }
     
@@ -356,8 +339,6 @@ bool ColorFileManager::loadTileDataAutoHeight(const QString& filePath, std::vect
     // 高さを64の倍数に丸める（UIの制約に合わせる）
     actualHeight = ((actualHeight + 63) / 64) * 64;
     
-    qDebug() << "Calculated height from file:" << (tilesY * 8) << ", adjusted to:" << actualHeight;
-    qDebug() << "Tiles:" << tilesX << "x" << tilesY;
     
     file.close();
     
@@ -368,20 +349,17 @@ bool ColorFileManager::loadTileDataAutoHeight(const QString& filePath, std::vect
 bool ColorFileManager::saveSNESPalette(const QString& filePath, const std::vector<std::vector<QColor>>& palettes) {
     QFile file(filePath);
     if (!file.open(QIODevice::WriteOnly)) {
-        qDebug() << "Failed to open file for writing:" << filePath;
         return false;
     }
     
     QDataStream stream(&file);
     stream.setByteOrder(QDataStream::LittleEndian);
     
-    qDebug() << "Saving SNES 15bit BGR palette - Palettes:" << palettes.size();
     
     // 各パレットの16色を出力
     for (int paletteIdx = 0; paletteIdx < palettes.size() && paletteIdx < 16; ++paletteIdx) {
         const auto& palette = palettes[paletteIdx];
         
-        qDebug() << "Processing palette" << paletteIdx << "with" << palette.size() << "colors";
         
         for (int colorIdx = 0; colorIdx < 16; ++colorIdx) {
             QColor color;
@@ -410,12 +388,6 @@ bool ColorFileManager::saveSNESPalette(const QString& filePath, const std::vecto
             // ビット配置: bit14-10=Blue, bit9-5=Green, bit4-0=Red, bit15=未使用
             quint16 snesColor = (b5 << 10) | (g5 << 5) | r5;
             
-            // デバッグ情報（最初のパレットのみ）
-            if (paletteIdx == 0) {
-                qDebug() << QString("Color %1: RGB(%2,%3,%4) -> BGR15(%5,%6,%7) = 0x%8")
-                    .arg(colorIdx).arg(r8).arg(g8).arg(b8).arg(r5).arg(g5).arg(b5)
-                    .arg(snesColor, 4, 16, QChar('0'));
-            }
             
             // リトルエンディアンで書き込み（下位バイト、上位バイト）
             stream << snesColor;
@@ -423,7 +395,6 @@ bool ColorFileManager::saveSNESPalette(const QString& filePath, const std::vecto
     }
     
     qint64 bytesWritten = file.size();
-    qDebug() << "SNES palette saved - Total bytes written:" << bytesWritten;
     
     file.close();
     return true;
@@ -432,7 +403,6 @@ bool ColorFileManager::saveSNESPalette(const QString& filePath, const std::vecto
 bool ColorFileManager::loadSNESPalette(const QString& filePath, std::vector<std::vector<QColor>>& palettes) {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
-        qDebug() << "Failed to open file for reading:" << filePath;
         return false;
     }
     
@@ -443,10 +413,8 @@ bool ColorFileManager::loadSNESPalette(const QString& filePath, std::vector<std:
     int expectedColors = 16 * 16; // 16 palettes × 16 colors
     int expectedFileSize = expectedColors * 2; // 2 bytes per color
     
-    qDebug() << "Loading SNES 15bit BGR palette - File size:" << fileSize << "bytes, Expected:" << expectedFileSize;
     
     if (fileSize < expectedFileSize) {
-        qDebug() << "File too small - expected at least" << expectedFileSize << "bytes, got" << fileSize;
         return false;
     }
     
@@ -480,16 +448,9 @@ bool ColorFileManager::loadSNESPalette(const QString& filePath, std::vector<std:
             
             palettes[paletteIdx][colorIdx] = QColor(r8, g8, b8);
             
-            // デバッグ情報（最初のパレットのみ）
-            if (paletteIdx == 0) {
-                qDebug() << QString("Color %1: BGR15(0x%2) -> RGB(%3,%4,%5)")
-                    .arg(colorIdx).arg(snesColor, 4, 16, QChar('0'))
-                    .arg(r8).arg(g8).arg(b8);
-            }
         }
     }
     
-    qDebug() << "SNES palette loaded - Total colors loaded:" << (16 * 16);
     
     file.close();
     return true;
